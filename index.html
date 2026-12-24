@@ -22,13 +22,20 @@
       <input type="range" id="roughness" min="0" max="100" value="20">
       <span id="roughnessLabel"></span>
     </p>
+    <p>
+      <label for="seam">Seam angle</label><br>
+      <input type="range" id="seam" min="0" max="30" value="20">
+      <span id="seamLabel"></span>°
+    </p>
     <p>Swing: <span id="swingLabel"></span></p>
 
     <script>
       const speed = document.getElementById("speed");
       const roughness = document.getElementById("roughness");
+      const seam = document.getElementById("seam");
       const speedLabel = document.getElementById("speedLabel");
       const roughnessLabel = document.getElementById("roughnessLabel");
+      const seamLabel = document.getElementById("seamLabel");
       const swingLabel = document.getElementById("swingLabel");
       const canvas = document.getElementById("pitch");
       const ctx = canvas.getContext("2d");
@@ -36,14 +43,14 @@
       // Simplified teaching model, not real physics.
       // 150 and 0.6 are placeholders: check them against sources.
       // Positive = normal swing, negative = reverse swing.
-      function getSwing(speedValue, roughnessValue) {
+      function getSwing(speedValue, roughnessValue, seamValue) {
         const flipSpeed = 150 - roughnessValue * 0.6;
-        return flipSpeed - speedValue;
+        return (flipSpeed - speedValue) * (seamValue / 20); // seam 0 = no swing
       }
 
       function drawPath(swing) {
         const middle = canvas.height / 2;
-        const endY = middle - swing * 1.5; // canvas y grows downwards
+        const endY = middle - swing * 1.3; // canvas y grows downwards
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -74,15 +81,17 @@
 
       function update() {
         // Slider values are text, so turn them into numbers
-        const swing = getSwing(Number(speed.value), Number(roughness.value));
+        const swing = getSwing(Number(speed.value), Number(roughness.value), Number(seam.value));
         speedLabel.textContent = speed.value;
         roughnessLabel.textContent = roughness.value;
+        seamLabel.textContent = seam.value;
         swingLabel.textContent = Math.round(swing);
         drawPath(swing);
       }
 
       speed.addEventListener("input", update);
       roughness.addEventListener("input", update);
+      seam.addEventListener("input", update);
       update();
     </script>
   </body>
