@@ -2,97 +2,71 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <title>Swing</title>
-    <style>
-      body { font-family: sans-serif; max-width: 800px; margin: 40px auto; }
-      canvas { width: 100%; background: #dcebc8; }
-      input { width: 300px; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Why does an old ball swing the opposite way to a new one?</title>
+    <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <canvas id="pitch" width="800" height="300"></canvas>
+    <!-- Every data-text element is filled in from text.js -->
+    <main>
+      <h1 data-text="title"></h1>
+      <p data-text="intro"></p>
 
-    <p>
-      <label for="speed">Ball speed</label><br>
-      <input type="range" id="speed" min="80" max="150" value="110">
-      <span id="speedLabel"></span> km/h
-    </p>
-    <p>
-      <label for="roughness">Roughness</label><br>
-      <input type="range" id="roughness" min="0" max="100" value="20">
-      <span id="roughnessLabel"></span>
-    </p>
-    <p>
-      <label for="seam">Seam angle</label><br>
-      <input type="range" id="seam" min="0" max="30" value="20">
-      <span id="seamLabel"></span>°
-    </p>
-    <p>Swing: <span id="swingLabel"></span></p>
+      <section>
+        <h2 data-text="guessHeading"></h2>
+        <p data-text="guessQuestion"></p>
+        <div class="buttons">
+          <button id="guessSame" data-text="guessSame"></button>
+          <button id="guessOpposite" data-text="guessOpposite"></button>
+        </div>
+        <canvas id="guessPitch" width="800" height="300" role="img" aria-label="Paths of a new and an old ball"></canvas>
+        <p id="guessResult" aria-live="polite"></p>
+      </section>
 
-    <script>
-      const speed = document.getElementById("speed");
-      const roughness = document.getElementById("roughness");
-      const seam = document.getElementById("seam");
-      const speedLabel = document.getElementById("speedLabel");
-      const roughnessLabel = document.getElementById("roughnessLabel");
-      const seamLabel = document.getElementById("seamLabel");
-      const swingLabel = document.getElementById("swingLabel");
-      const canvas = document.getElementById("pitch");
-      const ctx = canvas.getContext("2d");
+      <section>
+        <h2 data-text="exploreHeading"></h2>
+        <p data-text="exploreIntro"></p>
+        <div class="buttons">
+          <button id="newBall" data-text="newBall"></button>
+          <button id="oldBall" data-text="oldBall"></button>
+        </div>
+        <div class="views">
+          <canvas id="air" width="400" height="300" role="img" aria-label="Air flowing past the ball, seen from above"></canvas>
+          <canvas id="pitch" width="800" height="300" role="img" aria-label="Path of the ball, seen from above"></canvas>
+        </div>
+        <p class="result" id="swingLabel" aria-live="polite"></p>
 
-      // Simplified teaching model, not real physics.
-      // 150 and 0.6 are placeholders: check them against sources.
-      // Positive = normal swing, negative = reverse swing.
-      function getSwing(speedValue, roughnessValue, seamValue) {
-        const flipSpeed = 150 - roughnessValue * 0.6;
-        return (flipSpeed - speedValue) * (seamValue / 20); // seam 0 = no swing
-      }
+        <div class="controls">
+          <label><span data-text="speed"></span> <output id="speedLabel"></output>
+            <input type="range" id="speed" min="80" max="160" value="130"></label>
+          <label><span data-text="seamSide"></span> <output id="seamSideLabel"></output>
+            <input type="range" id="seamSide" min="0" max="100" value="0"></label>
+          <label><span data-text="otherSide"></span> <output id="otherSideLabel"></output>
+            <input type="range" id="otherSide" min="0" max="100" value="0"></label>
+          <button id="seam"></button>
+        </div>
+        <p data-text="airflow"></p>
+        <p data-text="answer"></p>
+      </section>
 
-      function drawPath(swing) {
-        const middle = canvas.height / 2;
-        const endY = middle - swing * 1.3; // canvas y grows downwards
+      <section>
+        <h2 data-text="challengeHeading"></h2>
+        <p id="roundText" aria-live="polite"></p>
+        <div class="buttons">
+          <button id="startChallenge" data-text="start"></button>
+          <button id="bowl" data-text="bowl" hidden></button>
+        </div>
+        <p id="challengeResult" aria-live="polite"></p>
+        <div id="challengeSlot"></div>
+      </section>
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Dashed line: where the ball would go with no swing
-        ctx.setLineDash([8, 8]);
-        ctx.strokeStyle = "gray";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(40, middle);
-        ctx.lineTo(760, middle);
-        ctx.stroke();
-
-        // Solid curve: the ball's path, bending late
-        ctx.setLineDash([]);
-        ctx.strokeStyle = swing >= 0 ? "blue" : "crimson";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(40, middle);
-        ctx.quadraticCurveTo(400, middle, 760, endY);
-        ctx.stroke();
-
-        // The ball
-        ctx.fillStyle = "darkred";
-        ctx.beginPath();
-        ctx.arc(760, endY, 10, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      function update() {
-        // Slider values are text, so turn them into numbers
-        const swing = getSwing(Number(speed.value), Number(roughness.value), Number(seam.value));
-        speedLabel.textContent = speed.value;
-        roughnessLabel.textContent = roughness.value;
-        seamLabel.textContent = seam.value;
-        swingLabel.textContent = Math.round(swing);
-        drawPath(swing);
-      }
-
-      speed.addEventListener("input", update);
-      roughness.addEventListener("input", update);
-      seam.addEventListener("input", update);
-      update();
-    </script>
+      <section>
+        <h2 data-text="notesHeading"></h2>
+        <p data-text="notes"></p>
+        <p><a href="https://www.cambridge.org/core/journals/flow/article/review-and-reassessment-of-the-aerodynamics-of-cricket-ball-swing/389B2E66A420FF51FAB3EC2186AFE0AE">Grimshaw, Briggs &amp; Atkins (2024), Flow</a></p>
+      </section>
+    </main>
+    <script src="text.js"></script>
+    <script src="script.js"></script>
   </body>
 </html>

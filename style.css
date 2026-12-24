@@ -1,0 +1,21 @@
+:root { --ink: #22301f; --grass: #cfe3b4; --normal: #1f4fa3; --reverse: #b3202a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fbf8ef; color: var(--ink); font: 18px/1.6 Georgia, serif; }
+main { max-width: 860px; margin: 0 auto; padding: 48px 20px 80px; }
+h1 { font-size: 2.3rem; line-height: 1.15; }
+h2 { margin-top: 0; }
+section { margin-top: 48px; padding-top: 32px; border-top: 2px solid var(--ink); }
+canvas { display: block; width: 100%; background: var(--grass); border-radius: 6px; }
+.views { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; align-items: end; }
+button, label, output, .result { font-family: system-ui, sans-serif; }
+label { font-size: 1rem; }
+input { display: block; width: 100%; margin-top: 8px; accent-color: var(--reverse); }
+output, .result { font-weight: 700; }
+button { padding: 10px 18px; font-size: 1rem; color: #fff; background: var(--ink); border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled, input:disabled { opacity: 0.4; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--normal); outline-offset: 2px; }
+@media (max-width: 640px) { .views, .controls { grid-template-columns: 1fr; } }
+#challengeSlot .controls { margin-top: 24px; }
