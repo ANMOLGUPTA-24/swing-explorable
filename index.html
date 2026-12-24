@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Swing</title>
+    <style>
+      body { font-family: sans-serif; max-width: 800px; margin: 40px auto; }
+      canvas { width: 100%; background: #dcebc8; }
+      input { width: 300px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="pitch" width="800" height="300"></canvas>
+
+    <p>
+      <label for="speed">Ball speed</label><br>
+      <input type="range" id="speed" min="80" max="150" value="110">
+      <span id="speedLabel"></span> km/h
+    </p>
+    <p>
+      <label for="roughness">Roughness</label><br>
+      <input type="range" id="roughness" min="0" max="100" value="20">
+      <span id="roughnessLabel"></span>
+    </p>
+    <p>Swing: <span id="swingLabel"></span></p>
+
+    <script>
+      const speed = document.getElementById("speed");
+      const roughness = document.getElementById("roughness");
+      const speedLabel = document.getElementById("speedLabel");
+      const roughnessLabel = document.getElementById("roughnessLabel");
+      const swingLabel = document.getElementById("swingLabel");
+      const canvas = document.getElementById("pitch");
+      const ctx = canvas.getContext("2d");
+
+      // Simplified teaching model, not real physics.
+      // 150 and 0.6 are placeholders: check them against sources.
+      // Positive = normal swing, negative = reverse swing.
+      function getSwing(speedValue, roughnessValue) {
+        const flipSpeed = 150 - roughnessValue * 0.6;
+        return flipSpeed - speedValue;
+      }
+
+      function drawPath(swing) {
+        const middle = canvas.height / 2;
+        const endY = middle - swing * 1.5; // canvas y grows downwards
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Dashed line: where the ball would go with no swing
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = "gray";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, middle);
+        ctx.lineTo(760, middle);
+        ctx.stroke();
+
+        // Solid curve: the ball's path, bending late
+        ctx.setLineDash([]);
+        ctx.strokeStyle = swing >= 0 ? "blue" : "crimson";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(40, middle);
+        ctx.quadraticCurveTo(400, middle, 760, endY);
+        ctx.stroke();
+
+        // The ball
+        ctx.fillStyle = "darkred";
+        ctx.beginPath();
+        ctx.arc(760, endY, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function update() {
+        // Slider values are text, so turn them into numbers
+        const swing = getSwing(Number(speed.value), Number(roughness.value));
+        speedLabel.textContent = speed.value;
+        roughnessLabel.textContent = roughness.value;
+        swingLabel.textContent = Math.round(swing);
+        drawPath(swing);
+      }
+
+      speed.addEventListener("input", update);
+      roughness.addEventListener("input", update);
+      update();
+    </script>
+  </body>
+</html>
