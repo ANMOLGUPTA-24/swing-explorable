@@ -1,6 +1,6 @@
 # Why does an old ball swing the opposite way to a new one?
 
-[WRITE: what your explorable is, in your own words]
+An interactive page about reverse swing in cricket. Guess which way an old ball will go, change its speed and roughness to find where the swing flips, then use reverse swing to hit three targets.
 
 ## Built with
 Plain HTML, CSS and JavaScript. No libraries.

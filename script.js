@@ -4,39 +4,30 @@ document.querySelectorAll("[data-text]").forEach((el) => {
   el.textContent = TEXT[el.dataset.text];
 });
 
-// ---------- The model ----------
-// A simplified teaching model, not a real airflow simulation.
-// Air leaves each side of the ball at some angle, measured from the front.
-// The ball is pushed towards the side where the air leaves later.
-// The ranges follow Grimshaw et al. (2024); the straight lines between them are ours.
 function getSwing(ball) {
   const seamRough = ball.seamSide / 100; // 0 = shiny, 1 = very rough
   const otherRough = ball.otherSide / 100;
 
-  // Roughness on the other side lowers the speed where swing flips.
   const flipSpeed = 150 - 60 * otherRough;
 
-  // A shiny ball flips suddenly, a rough one more gradually.
   const width = 1 + 3 * otherRough;
-  const flipped = 1 / (1 + Math.exp(-(ball.speed - flipSpeed) / width)); // 0 to 1
+  const flipped = 1 / (1 + Math.exp(-(ball.speed - flipSpeed) / width));
 
-  const slowAngle = 80 + 15 * otherRough; // other side, before the flip
-  const fastAngle = 130 - 8 * otherRough; // other side, after the flip
+  const slowAngle = 80 + 15 * otherRough;
+  const fastAngle = 130 - 8 * otherRough;
   const otherAngle = slowAngle + (fastAngle - slowAngle) * flipped;
   const seamAngle = 120 - 16 * seamRough;
 
-  // A 40 degree gap is about 52 cm of swing. Negative means reverse.
+  // negative = reverse swing
   const cm = ((seamAngle - otherAngle) / 40) * 52;
   return { cm, seamAngle, otherAngle };
 }
 
-// Where the ball ends up on screen: positive = up.
 const sideways = (ball) => getSwing(ball).cm * (ball.seamUp ? 1 : -1);
 
-// ---------- Drawing the pitch ----------
 const START_X = 40;
 const END_X = 750;
-const PIXELS_PER_CM = 2.3; // sideways movement is exaggerated
+const PIXELS_PER_CM = 2.3;
 
 const colourOf = (cm) => (cm >= 0 ? "#1f4fa3" : "#b3202a");
 
@@ -56,7 +47,6 @@ function clearPitch(ctx) {
   ctx.setLineDash([]);
 }
 
-// Draws the path up to t, where 0 = just released and 1 = at the batter.
 function drawPath(ctx, ball, t = 1) {
   const offset = sideways(ball);
   ctx.strokeStyle = colourOf(getSwing(ball).cm);
@@ -75,7 +65,6 @@ function drawPath(ctx, ball, t = 1) {
   ctx.fill();
 }
 
-// Calls draw(t) with t going from 0 to 1, then calls done.
 function animate(draw, done) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     draw(1);
@@ -92,25 +81,21 @@ function animate(draw, done) {
   requestAnimationFrame(frame);
 }
 
-// ---------- Drawing the airflow ----------
 function drawAir(ball) {
   const ctx = $("air").getContext("2d");
   const { cm, seamAngle, otherAngle } = getSwing(ball);
   const R = 62;
   const rad = Math.PI / 180;
-  // The ball flies right, so its front is on the right and the air trails left.
   const edge = (angle, side) => ({ x: Math.cos(angle * rad) * R, y: side * Math.sin(angle * rad) * R });
 
   ctx.clearRect(0, 0, 400, 300);
   ctx.save();
   ctx.translate(250, 150);
-  if (!ball.seamUp) ctx.scale(1, -1); // mirror everything
-  // From here on, the seam side is always the top (y is negative).
+  if (!ball.seamUp) ctx.scale(1, -1);
   const top = edge(seamAngle, -1);
   const bottom = edge(otherAngle, 1);
-  const push = cm * 1.1; // the wake bends the opposite way to the ball
+  const push = cm * 1.1;
 
-  // Wake
   ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
   ctx.beginPath();
   ctx.moveTo(top.x, top.y);
@@ -119,7 +104,6 @@ function drawAir(ball) {
   ctx.quadraticCurveTo(-120, bottom.y, bottom.x, bottom.y);
   ctx.fill();
 
-  // Air streams
   ctx.strokeStyle = "#5b7a8c";
   ctx.lineWidth = 2;
   for (const gap of [10, 28, 46]) {
@@ -132,7 +116,6 @@ function drawAir(ball) {
     }
   }
 
-  // Ball: each half gets duller as it gets rougher
   const shade = (rough) => `hsl(357, ${75 - rough * 0.5}%, ${32 + rough * 0.2}%)`;
   ctx.fillStyle = shade(ball.seamSide);
   ctx.beginPath();
@@ -143,7 +126,6 @@ function drawAir(ball) {
   ctx.arc(0, 0, R, 0, Math.PI);
   ctx.fill();
 
-  // Seam, tilted 20 degrees
   const tip = edge(20, -1);
   ctx.strokeStyle = "white";
   ctx.lineWidth = 5;
@@ -154,7 +136,6 @@ function drawAir(ball) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // Dots where the air leaves the ball
   ctx.fillStyle = "#ffcf33";
   for (const p of [top, bottom]) {
     ctx.beginPath();
@@ -164,7 +145,6 @@ function drawAir(ball) {
   ctx.restore();
 }
 
-// ---------- Sliders ----------
 const NEW_BALL = { speed: 130, seamSide: 0, otherSide: 0, seamUp: true };
 const OLD_BALL = { speed: 130, seamSide: 80, otherSide: 60, seamUp: true };
 const SLIDERS = ["speed", "seamSide", "otherSide"];
@@ -203,12 +183,11 @@ function update() {
     drawPath(ctx, ball);
     $("swingLabel").textContent = describe(getSwing(ball).cm);
   } else {
-    drawTarget(ctx); // no preview during the challenge
+    drawTarget(ctx);
     $("swingLabel").textContent = "";
   }
 }
 
-// ---------- Guess ----------
 function guess(message) {
   $("guessSame").disabled = $("guessOpposite").disabled = true;
   const ctx = $("guessPitch").getContext("2d");
@@ -222,8 +201,7 @@ function guess(message) {
   );
 }
 
-// ---------- Challenge ----------
-// target is in cm, positive = up. locked controls can't be changed.
+// target in cm, positive = up
 const ROUNDS = [
   { target: -50, start: NEW_BALL, locked: [], maxSpeed: 160 },
   { target: -30, start: NEW_BALL, locked: ["seam", "otherSide"], maxSpeed: 160 },
@@ -245,7 +223,6 @@ function applyRound() {
   $("air").hidden = round !== null;
   $("bowl").hidden = round === null;
   $("startChallenge").hidden = round !== null;
-  // Move the pitch and sliders next to the challenge while it is running
   const controls = document.querySelector(".controls");
   if (round === null) {
     document.querySelector(".views").append($("pitch"));
@@ -280,7 +257,6 @@ function bowl() {
       }
       const last = round === ROUNDS.length - 1;
       $("challengeResult").textContent = last ? TEXT.finished : TEXT.hit;
-      // Pause so they can see the ball on the target
       setTimeout(() => {
         unlock();
         round = last ? null : round + 1;
@@ -290,7 +266,6 @@ function bowl() {
   );
 }
 
-// ---------- Start ----------
 SLIDERS.forEach((id) => $(id).addEventListener("input", update));
 $("seam").addEventListener("click", () => { seamUp = !seamUp; update(); });
 $("newBall").addEventListener("click", () => setBall(NEW_BALL));
